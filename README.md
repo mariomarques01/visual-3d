@@ -8,6 +8,8 @@ Execute `python3 -m http.server 3000` na raiz do repositório e acesse `http://l
 
 ## Adicionar um STL à coleção
 
+O visualizador usa as cores embutidas nos STL binários compatíveis com a extensão Materialise Magics. Arquivos sem cor aparecem em cinza neutro.
+
 1. Coloque o arquivo STL em `models/` e a imagem de prévia em `assets/`, com o mesmo identificador. Por exemplo, `models/minha-peca.stl` e `assets/minha-peca.webp`.
 2. Acrescente uma entrada à lista `models` em `models.js`, seguindo o exemplo de **Controle Nilton**.
 3. Envie a alteração para a branch `main`. O GitHub Pages serve a raiz dessa branch.

@@ -29,15 +29,20 @@ export async function createViewer(stage, model, { interactive = true } = {}) {
   }
   const scene = new THREE.Scene();
   scene.add(object);
-  scene.add(new THREE.HemisphereLight(0xf6efff, 0x5c4976, 2.4));
+  const neutralLighting = model.format === 'STL';
+  scene.add(new THREE.HemisphereLight(
+    neutralLighting ? 0xffffff : 0xf6efff,
+    neutralLighting ? 0x777777 : 0x5c4976,
+    2.4,
+  ));
 
-  const key = new THREE.DirectionalLight(0xfdf3ff, 3.1);
+  const key = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xfdf3ff, 3.1);
   key.position.set(-3, 5, 4);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(0xbab9ff, 2.1);
+  const rim = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xbab9ff, 2.1);
   rim.position.set(4, 2, -4);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(0xf0b0ff, .65);
+  const fill = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xf0b0ff, .65);
   fill.position.set(0, -1, 4);
   scene.add(fill);
 

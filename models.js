@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { STLLoader } from './vendor/loaders/STLLoader.js';
 
 export const models = [
-  { id: 'controle-nilton', name: 'Controle Nilton', type: 'Objeto 3D', format: 'STL', color: 0xa17bfa, backdrop: '#292039', file: './models/controle-nilton.stl' },
+  { id: 'controle-nilton', name: 'Controle Nilton', type: 'Objeto 3D', format: 'STL', backdrop: '#292039', file: './models/controle-nilton.stl' },
   { id: 'no-orbital', name: 'Nó orbital', type: 'Escultura', format: '3D', color: 0x9780ff, backdrop: '#26213c' },
   { id: 'vaso-ondulado', name: 'Vaso ondulado', type: 'Decoração', format: '3D', color: 0xf6996f, backdrop: '#382820' },
   { id: 'prisma', name: 'Prisma lapidado', type: 'Geometria', format: '3D', color: 0x5fd8c2, backdrop: '#19332f' },
@@ -83,8 +83,10 @@ export async function makeModel(model) {
     geometry.scale(.9, 1.35, .9);
   }
 
+  const vertexColors = geometry.hasAttribute('color');
   const material = new THREE.MeshStandardMaterial({
-    color: model.color,
+    color: vertexColors ? 0xffffff : (model.color ?? 0xb0b0b0),
+    vertexColors,
     roughness: model.file ? .62 : .37,
     flatShading: model.id === 'prisma',
   });
