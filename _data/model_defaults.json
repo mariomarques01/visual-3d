@@ -5,5 +5,10 @@
     "color": "#666666",
     "featured": true,
     "preview": "./assets/controle-nilton.webp"
+  },
+  "inferno+ok": {
+    "name": "Modelo Suporte Maker",
+    "preview": "./assets/inferno-ok.webp",
+    "web_model": "./assets/inferno-ok.glb"
   }
 }

@@ -47,7 +47,7 @@ function renderModel(model) {
 }
 
 try {
-  const response = await fetch('../catalog.json');
+  const response = await fetch('../catalog.json', { cache: 'no-cache' });
   if (!response.ok) throw new Error();
   const catalog = await response.json();
   list.replaceChildren(...catalog.map(renderModel));
@@ -55,3 +55,7 @@ try {
 } catch {
   list.textContent = 'Não foi possível carregar os modelos. Atualize a página para tentar novamente.';
 }
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
+});

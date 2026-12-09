@@ -19,6 +19,10 @@ async function loadGeometry(file) {
 }
 
 export async function makeModel(model) {
+  if (model.webModel) {
+    const { GLTFLoader } = await import('./vendor/loaders/GLTFLoader.js');
+    return (await new GLTFLoader().loadAsync(model.webModel)).scene;
+  }
   if (model.format === '3MF') return load3MF(model);
   let geometry;
   if (model.file.startsWith('blob:')) {

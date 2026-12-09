@@ -91,7 +91,7 @@ dialog.addEventListener('click', event => {
 document.querySelector('#github-link').innerHTML = icon('github');
 document.querySelector('#feature-icon').innerHTML = icon('expand', 16);
 async function loadCatalog() {
-  const response = await fetch(new URL('./catalog.json', import.meta.url));
+  const response = await fetch(new URL('./catalog.json', import.meta.url), { cache: 'no-cache' });
   if (!response.ok) throw new Error('Catálogo indisponível');
   return (await response.json()).filter(model => model.published)
     .sort((left, right) => Number(right.featured) - Number(left.featured));
@@ -182,4 +182,8 @@ loadCatalog().then(models => {
   return createViewer(stage, featured).then(hero => viewerControls(controls, hero));
 }).catch(() => {
   document.querySelector('#hero-hint').textContent = 'Prévia do modelo';
+});
+
+window.addEventListener('pageshow', event => {
+  if (event.persisted) location.reload();
 });

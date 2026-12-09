@@ -11,4 +11,6 @@ Entre no GitHub com a conta **mariomarques01** e abra o [painel de administraç�
 
 O GitHub Pages usa Jekyll para gerar o catálogo da vitrine a partir dos STL e 3MF em `models/`. Os ajustes do painel ficam em `_data/publicacoes/`. O site é atualizado a cada publicação do Pages.
 
+O Modelo Suporte Maker usa uma versão GLB da mesma malha e uma miniatura em `assets/` para abrir mais rápido no navegador. O 3MF original fica em `models/`.
+
 STL binários compatíveis com a extensão Materialise Magics usam as cores embutidas. A renderização 3D usa WebGL 2. A licença do Three.js está em `vendor/THREE-LICENSE`.

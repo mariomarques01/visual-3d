@@ -47,6 +47,7 @@ layout: null
     "featured": {{ defaults.featured | default: false | jsonify }},
     "file": {{ encoded_path | prepend: "./" | jsonify }},
     "preview": {{ defaults.preview | jsonify }},
+    "webModel": {{ defaults.web_model | jsonify }},
     "published": {{ published | jsonify }}
   }
   {%- assign separated = true -%}
