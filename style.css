@@ -84,3 +84,10 @@ body:has(dialog[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
 .dialog-fallback { width: 100%; height: 100%; object-fit: contain; }
 .dialog-error { position: absolute; bottom: 10px; inset-inline: 10px; text-align: center; color: var(--muted); font-size: 12px; }
+[hidden] { display: none !important; }
+.primary { border: 0; }
+.primary:disabled { opacity: .55; cursor: wait; }
+.hero-view, .dialog-view { border-color: #34343a; background: radial-gradient(ellipse at 50% 42%, #39393d, #232327 70%, #1b1b1f); }
+.floor-grid { background-image: linear-gradient(#a7a7b028 1px, transparent 1px), linear-gradient(90deg, #a7a7b028 1px, transparent 1px); }
+.hero-model { text-transform: uppercase; }
+.card-art { background: radial-gradient(ellipse at center, #38383f, #1a1a20); }

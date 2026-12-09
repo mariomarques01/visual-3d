@@ -1,0 +1,11 @@
+[
+  {
+    "id": "controle-nilton",
+    "name": "Controle Nilton",
+    "type": "Objeto 3D",
+    "format": "STL",
+    "color": "#666666",
+    "file": "./models/controle-nilton.stl",
+    "published": true
+  }
+]

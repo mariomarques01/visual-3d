@@ -19,7 +19,7 @@
     <div class="shell header-inner">
       <a class="brand" href="./"><img src="./assets/forma.svg" alt="" width="34" height="34">Forma<span>3D</span></a>
       <nav aria-label="Navegação principal">
-        <a class="nav-active" href="./">Início</a><a href="#colecao">Coleção</a>
+        <a class="nav-active" href="./">Início</a><a href="#colecao" id="collection-nav" hidden>Coleção</a>
       </nav>
       <a class="header-github" href="https://github.com/mariomarques01/visual-3d" aria-label="Repositório no GitHub" id="github-link"></a>
     </div>
@@ -29,8 +29,8 @@
       <div class="hero-copy">
         <span class="eyebrow"><span></span> VITRINE INTERATIVA</span>
         <h1 id="hero-title">Explore novas<br> <em>formas em 3D.</em></h1>
-        <p>Uma coleção de objetos digitais para explorar de perto, por todos os ângulos.</p>
-        <a href="#colecao" class="primary">Explorar coleção <span id="down-icon"></span></a>
+        <p>Veja o Controle Nilton em 3D. Gire a peça e aproxime para descobrir os detalhes.</p>
+        <button type="button" class="primary" id="open-feature">Visualizar em 3D <span id="feature-icon"></span></button>
       </div>
       <div class="hero-view" aria-label="Controle Nilton, modelo em destaque">
         <div class="floor-grid"></div>
@@ -39,11 +39,11 @@
           <img src="./assets/controle-nilton.webp" alt="Renderização do Controle Nilton">
         </div>
         <div class="hero-controls" id="hero-controls"></div>
-        <span class="hero-model">CONTROLE NILTON <b>/</b> STL</span>
+        <span class="hero-model"><span id="hero-model-name">Controle Nilton</span> <b>/</b> STL</span>
         <span class="hero-hint" id="hero-hint">Arraste para girar</span>
       </div>
     </section>
-    <section class="collection" id="colecao" aria-labelledby="collection-title">
+    <section class="collection" id="colecao" hidden aria-labelledby="collection-title">
       <div class="collection-heading">
         <div>
           <div class="section-kicker">ACERVO DIGITAL</div>

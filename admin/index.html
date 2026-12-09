@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#101014">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bAXsMvjIfkAT3QVGaVd0XNotxcCVpq2Ym7FFWeZR6mI='; connect-src 'self' https://api.github.com blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; form-action 'none'; base-uri 'none'">
+  <title>Publicações — Forma 3D</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./admin.css">
+  <link rel="icon" href="../assets/forma.svg" type="image/svg+xml">
+  <script type="importmap">{"imports":{"three":"../vendor/three.module.min.js"}}</script>
+  <script type="module" src="./admin.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell admin-header">
+      <a class="brand" href="../"><img src="../assets/forma.svg" alt="" width="34" height="34">Forma<span>3D</span></a>
+      <a class="admin-link" href="../">Ver vitrine ↗</a>
+    </div>
+  </header>
+  <main class="shell admin-main">
+    <h1>Publicações</h1>
+    <p class="admin-intro">Envie seus STL e escolha quais modelos aparecem na vitrine.</p>
+    <form id="connect" class="admin-panel">
+      <h2>Conectar ao GitHub</h2>
+      <p>Use um token de acesso do GitHub limitado ao repositório <strong>mariomarques01/visual-3d</strong>, com permissão <strong>Contents: Read and write</strong>. O token fica na memória desta aba até você sair ou fechar a página.</p>
+      <label>Token de acesso <input id="token" type="password" autocomplete="off" spellcheck="false" required></label>
+      <div class="admin-actions">
+        <button class="primary" type="submit">Conectar</button>
+        <a class="admin-link" href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Criar token ↗</a>
+      </div>
+    </form>
+    <div id="dashboard" hidden>
+      <button type="button" class="admin-secondary" id="disconnect">Desconectar</button>
+      <form id="upload" class="admin-panel">
+        <h2>Novo modelo</h2>
+        <div class="admin-fields">
+          <label>Nome <input name="name" maxlength="80" required></label>
+          <label>Categoria <input name="type" value="Objeto 3D" maxlength="50" required></label>
+          <label>Arquivo STL (até 20 MB) <input name="file" type="file" accept=".stl" required></label>
+          <label>Cor para STL sem cor embutida <input name="color" type="color" value="#777777"></label>
+        </div>
+        <button class="primary" type="submit">Publicar modelo</button>
+      </form>
+      <section class="admin-panel">
+        <h2>Modelos cadastrados</h2>
+        <p>Ocultar retira o modelo da vitrine. O arquivo continua no repositório público.</p>
+        <div id="publications"></div>
+      </section>
+    </div>
+    <p id="admin-status" class="admin-status" role="status" aria-live="polite"></p>
+  </main>
+</body>
+</html>

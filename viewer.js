@@ -2,14 +2,6 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { makeModel } from './models.js';
 
-const directions = {
-  'controle-nilton': [3, 5, 6.1],
-  'no-orbital': [3.1, 2, 5],
-  'vaso-ondulado': [3, 2.6, 5],
-  prisma: [3.5, 2.4, 5],
-  'toro-trancado': [2.6, 4.6, 4.5],
-};
-
 export async function createViewer(stage, model, { interactive = true } = {}) {
   const object = await makeModel(model);
   function disposeObject() {
@@ -29,30 +21,22 @@ export async function createViewer(stage, model, { interactive = true } = {}) {
   }
   const scene = new THREE.Scene();
   scene.add(object);
-  const neutralLighting = model.format === 'STL';
-  scene.add(new THREE.HemisphereLight(
-    neutralLighting ? 0xffffff : 0xf6efff,
-    neutralLighting ? 0x777777 : 0x5c4976,
-    2.4,
-  ));
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.35));
 
-  const key = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xfdf3ff, 3.1);
-  key.position.set(-3, 5, 4);
+  const key = new THREE.DirectionalLight(0xffffff, 3.2);
+  key.position.set(-3, 6, 3);
   scene.add(key);
-  const rim = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xbab9ff, 2.1);
-  rim.position.set(4, 2, -4);
+  const rim = new THREE.DirectionalLight(0xffffff, 1.4);
+  rim.position.set(4, 3, -4);
   scene.add(rim);
-  const fill = new THREE.DirectionalLight(neutralLighting ? 0xffffff : 0xf0b0ff, .65);
-  fill.position.set(0, -1, 4);
-  scene.add(fill);
 
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
 
   const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
-  camera.position.set(...(directions[model.id] ?? directions['controle-nilton']));
-  camera.position.setLength(model.file ? 5.25 : 4.45);
+  camera.position.set(...(model.id === 'controle-nilton' ? [0, 1.65, 7] : [3, 4, 6]));
+  camera.position.setLength(model.id === 'controle-nilton' ? 4.3 : 5.1);
   camera.lookAt(0, 0, 0);
   const startPosition = camera.position.clone();
 

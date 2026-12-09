@@ -1,17 +1,19 @@
 # Forma 3D
 
-Vitrine de modelos de Mario Marques. Inclui **Controle Nilton**, a partir do STL enviado, e quatro modelos gerados por código com Three.js.
+Vitrine de modelos de Mario Marques, publicada no GitHub Pages. A página inicial destaca o primeiro modelo publicado. A coleção aparece quando há dois ou mais modelos publicados.
+
+## Gerenciar publicações
+
+Acesse [o painel de administração](https://mariomarques01.github.io/visual-3d/admin/) e conecte um [token de acesso pessoal de escopo restrito](https://github.com/settings/personal-access-tokens/new) do GitHub.
+
+1. Em **Repository access**, selecione apenas **visual-3d**.
+2. Em **Repository permissions → Contents**, selecione **Read and write**.
+3. No painel, cole o token e clique em **Conectar**.
+
+O painel permite publicar um STL de até 20 MB com miniatura automática, editar o nome e a categoria, ocultar e republicar. A alteração entra em um commit na branch `main` e o GitHub Pages atualiza o site. O token fica na memória da aba. Ocultar retira o modelo da vitrine e mantém os arquivos no repositório público.
+
+STL binários compatíveis com a extensão Materialise Magics usam as cores embutidas. Para outros STL, o painel permite escolher uma cor ao publicar.
 
 ## Abrir localmente
 
-Execute `python3 -m http.server 3000` na raiz do repositório e acesse `http://localhost:3000`. O visualizador precisa de um navegador com WebGL 2. As imagens dos modelos servem como prévia quando a renderização 3D está indisponível.
-
-## Adicionar um STL à coleção
-
-O visualizador usa as cores embutidas nos STL binários compatíveis com a extensão Materialise Magics. Arquivos sem cor aparecem em cinza neutro.
-
-1. Coloque o arquivo STL em `models/` e a imagem de prévia em `assets/`, com o mesmo identificador. Por exemplo, `models/minha-peca.stl` e `assets/minha-peca.webp`.
-2. Acrescente uma entrada à lista `models` em `models.js`, seguindo o exemplo de **Controle Nilton**.
-3. Envie a alteração para a branch `main`. O GitHub Pages serve a raiz dessa branch.
-
-Os arquivos e dependências do visualizador usam caminhos relativos, compatíveis com o endereço do projeto no GitHub Pages. A licença do Three.js está em `vendor/THREE-LICENSE`.
+Execute `python3 -m http.server 3000` na raiz e acesse `http://localhost:3000`. A renderização 3D usa WebGL 2. A licença do Three.js está em `vendor/THREE-LICENSE`.
