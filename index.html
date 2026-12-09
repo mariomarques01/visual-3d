@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101014">
+  <meta name="description" content="Explore a coleção de modelos 3D de Mario Marques.">
+  <title>Forma 3D — Vitrine de modelos</title>
+  <link rel="icon" href="./assets/forma.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="brand" href="./"><img src="./assets/forma.svg" alt="" width="34" height="34">Forma<span>3D</span></a>
+      <nav aria-label="Navegação principal">
+        <a class="nav-active" href="./">Início</a><a href="#colecao">Coleção</a>
+      </nav>
+      <a class="header-github" href="https://github.com/mariomarques01/visual-3d" aria-label="Repositório no GitHub" id="github-link"></a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <span class="eyebrow"><span></span> VITRINE INTERATIVA</span>
+        <h1 id="hero-title">Explore novas<br> <em>formas em 3D.</em></h1>
+        <p>Uma coleção de objetos digitais para explorar de perto, por todos os ângulos.</p>
+        <a href="#colecao" class="primary">Explorar coleção <span id="down-icon"></span></a>
+      </div>
+      <div class="hero-view" aria-label="Controle Nilton, modelo em destaque">
+        <div class="floor-grid"></div>
+        <div class="studio-caption"><span></span> MODELO EM DESTAQUE</div>
+        <div id="hero-stage" class="hero-stage">
+          <img src="./assets/controle-nilton.webp" alt="Renderização do Controle Nilton">
+        </div>
+        <div class="hero-controls" id="hero-controls"></div>
+        <span class="hero-model">CONTROLE NILTON <b>/</b> STL</span>
+        <span class="hero-hint" id="hero-hint">Arraste para girar</span>
+      </div>
+    </section>
+    <section class="collection" id="colecao" aria-labelledby="collection-title">
+      <div class="collection-heading">
+        <div>
+          <div class="section-kicker">ACERVO DIGITAL</div>
+          <h2 id="collection-title">Coleção de modelos</h2>
+        </div>
+        <span class="count" id="model-count"></span>
+      </div>
+      <div id="cards" class="cards"></div>
+    </section>
+  </main>
+  <footer class="shell footer">
+    <a class="brand" href="./"><img src="./assets/forma.svg" alt="" width="25" height="25">Forma<span>3D</span></a>
+    <span>Vitrine de modelos 3D · Mario Marques</span>
+  </footer>
+  <dialog id="viewer-dialog" aria-labelledby="viewer-title">
+    <div class="dialog-header">
+      <div><div class="section-kicker" id="viewer-type"></div><h2 id="viewer-title"></h2></div>
+      <button class="icon-button" type="button" id="close-viewer" aria-label="Fechar visualizador"></button>
+    </div>
+    <div class="dialog-view">
+      <div class="floor-grid"></div>
+      <div class="dialog-stage" id="dialog-stage"></div>
+      <div class="dialog-controls" id="dialog-controls"></div>
+    </div>
+    <div class="dialog-footer">
+      <span>Arraste para girar · Role ou use dois dedos para aproximar</span>
+    </div>
+  </dialog>
+</body>
+</html>
