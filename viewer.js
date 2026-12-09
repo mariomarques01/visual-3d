@@ -5,11 +5,20 @@ import { makeModel } from './models.js';
 export async function createViewer(stage, model, { interactive = true } = {}) {
   const object = await makeModel(model);
   function disposeObject() {
+    const geometries = new Set();
+    const materials = new Set();
+    const textures = new Set();
     object.traverse(child => {
       if (!child.isMesh) return;
-      child.geometry.dispose();
-      child.material.dispose();
+      geometries.add(child.geometry);
+      for (const material of [].concat(child.material)) {
+        materials.add(material);
+        if (material.map) textures.add(material.map);
+      }
     });
+    geometries.forEach(geometry => geometry.dispose());
+    materials.forEach(material => material.dispose());
+    textures.forEach(texture => texture.dispose());
   }
 
   let renderer;

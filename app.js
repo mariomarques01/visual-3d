@@ -63,7 +63,8 @@ async function openModel(model) {
   } catch {
     if (!dialog.open || id !== loadId) return;
     const fallback = document.createElement('img');
-    fallback.src = './assets/' + model.id + '.webp';
+    fallback.src = model.preview || './assets/forma.svg';
+    if (!model.preview) fallback.classList.add('model-placeholder');
     fallback.alt = 'Renderização de ' + model.name;
     fallback.className = 'dialog-fallback';
     const message = document.createElement('p');
@@ -92,7 +93,37 @@ document.querySelector('#feature-icon').innerHTML = icon('expand', 16);
 async function loadCatalog() {
   const response = await fetch(new URL('./catalog.json', import.meta.url));
   if (!response.ok) throw new Error('Catálogo indisponível');
-  return (await response.json()).filter(model => model.published);
+  return (await response.json()).filter(model => model.published)
+    .sort((left, right) => Number(right.featured) - Number(left.featured));
+}
+
+let previewQueue = Promise.resolve();
+const pendingPreviews = new WeakMap();
+const previewObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    if (!entry.isIntersecting) continue;
+    const image = entry.target;
+    const model = pendingPreviews.get(image);
+    previewObserver.unobserve(image);
+    pendingPreviews.delete(image);
+    previewQueue = previewQueue.then(() => renderPreview(image, model)).catch(() => {});
+  }
+});
+
+async function renderPreview(image, model) {
+  const stage = document.createElement('div');
+  stage.className = 'thumbnail-render';
+  stage.setAttribute('aria-hidden', 'true');
+  document.body.append(stage);
+  let viewer;
+  try {
+    viewer = await createViewer(stage, model, { interactive: false });
+    image.src = viewer.canvas.toDataURL('image/webp', .85);
+    image.classList.remove('model-placeholder');
+  } finally {
+    viewer?.dispose();
+    stage.remove();
+  }
 }
 
 function showCollection(models) {
@@ -107,9 +138,16 @@ function showCollection(models) {
     card.className = 'card';
     card.setAttribute('aria-label', 'Visualizar ' + model.name + ' em 3D');
     card.innerHTML = `
-      <span class="card-art"><img alt="" width="600" height="450"><span class="card-format">STL</span></span>
+      <span class="card-art"><img alt="" width="600" height="450"><span class="card-format"></span></span>
       <span class="card-meta"><span><span class="card-name"></span><span class="card-type"></span></span><span class="card-arrow">${icon('diagonal', 16)}</span></span>`;
-    card.querySelector('img').src = './assets/' + model.id + '.webp';
+    const image = card.querySelector('img');
+    image.src = model.preview || './assets/forma.svg';
+    if (!model.preview) {
+      image.classList.add('model-placeholder');
+      pendingPreviews.set(image, model);
+      previewObserver.observe(image);
+    }
+    card.querySelector('.card-format').textContent = model.format;
     card.querySelector('.card-name').textContent = model.name;
     card.querySelector('.card-type').textContent = model.type;
     card.addEventListener('click', () => openModel(model));
@@ -133,7 +171,9 @@ loadCatalog().then(models => {
   document.querySelector('.hero-view').setAttribute('aria-label', featured.name + ', modelo em destaque');
   const stage = document.querySelector('#hero-stage');
   const preview = stage.querySelector('img');
-  preview.src = './assets/' + featured.id + '.webp';
+  document.querySelector('#hero-format').textContent = featured.format;
+  preview.src = featured.preview || './assets/forma.svg';
+  preview.classList.toggle('model-placeholder', !featured.preview);
   preview.alt = 'Renderização de ' + featured.name;
   viewFeature.disabled = false;
   viewFeature.addEventListener('click', () => openModel(featured));

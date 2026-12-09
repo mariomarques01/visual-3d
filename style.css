@@ -91,3 +91,5 @@ body:has(dialog[open]) { overflow: hidden; }
 .floor-grid { background-image: linear-gradient(#a7a7b028 1px, transparent 1px), linear-gradient(90deg, #a7a7b028 1px, transparent 1px); }
 .hero-model { text-transform: uppercase; }
 .card-art { background: radial-gradient(ellipse at center, #38383f, #1a1a20); }
+.model-placeholder { padding: 31%; opacity: .65; }
+.thumbnail-render { position: fixed; top: 0; left: -2000px; width: 400px; height: 300px; }

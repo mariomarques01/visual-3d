@@ -19,6 +19,7 @@ async function loadGeometry(file) {
 }
 
 export async function makeModel(model) {
+  if (model.format === '3MF') return load3MF(model);
   let geometry;
   if (model.file.startsWith('blob:')) {
     geometry = await loadGeometry(model.file);
@@ -39,4 +40,21 @@ export async function makeModel(model) {
     roughness: .72,
   });
   return new THREE.Mesh(geometry, material);
+}
+
+async function load3MF(model) {
+  const { ThreeMFLoader } = await import('./vendor/loaders/3MFLoader.js');
+  const object = await new ThreeMFLoader().loadAsync(model.file);
+  const group = new THREE.Group();
+  object.rotation.x = -Math.PI / 2;
+  group.add(object);
+  const bounds = new THREE.Box3().setFromObject(group);
+  const size = bounds.getSize(new THREE.Vector3());
+  const dimension = Math.max(size.x, size.y, size.z);
+  if (!Number.isFinite(dimension) || dimension <= 0) {
+    throw new Error('O arquivo 3MF não contém uma malha válida.');
+  }
+  object.position.sub(bounds.getCenter(new THREE.Vector3()));
+  group.scale.setScalar(2.6 / dimension);
+  return group;
 }

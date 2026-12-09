@@ -1,11 +1,54 @@
+---
+layout: null
+---
+{%- assign model_files = site.static_files | sort: "path" -%}
+{%- assign separated = false -%}
 [
+{%- for file in model_files -%}
+  {%- assign folder = file.path | slice: 0, 8 -%}
+  {%- assign extension = file.extname | downcase -%}
+  {%- if folder != "/models/" -%}
+    {%- continue -%}
+  {%- endif -%}
+  {%- if extension != ".stl" and extension != ".3mf" -%}
+    {%- continue -%}
+  {%- endif -%}
+  {%- assign defaults = site.data.model_defaults[file.basename] -%}
+  {%- assign base_name = file.basename | replace: "-", " " | replace: "_", " " -%}
+  {%- assign name = defaults.name | default: base_name -%}
+  {%- assign type = defaults.type | default: "Objeto 3D" -%}
+  {%- assign color = defaults.color | default: "#777777" -%}
+  {%- assign model_path = file.path | remove_first: "/" -%}
+  {%- assign published = true -%}
+  {%- assign latest = 0 -%}
+  {%- for item in site.data.publicacoes -%}
+    {%- assign edit = item[1] -%}
+    {%- if edit.path == model_path and edit.revision > latest -%}
+      {%- assign latest = edit.revision -%}
+      {%- assign name = edit.name | default: name -%}
+      {%- assign type = edit.type | default: type -%}
+      {%- assign published = edit.published -%}
+    {%- endif -%}
+  {%- endfor -%}
+  {%- assign path_parts = model_path | split: "/" -%}
+  {%- capture encoded_path -%}
+    {%- for part in path_parts -%}
+      {{- part | cgi_escape | replace: "+", "%20" -}}{%- unless forloop.last -%}/{%- endunless -%}
+    {%- endfor -%}
+  {%- endcapture -%}
+  {%- if separated -%},{%- endif -%}
   {
-    "id": "controle-nilton",
-    "name": "Controle Nilton",
-    "type": "Objeto 3D",
-    "format": "STL",
-    "color": "#666666",
-    "file": "./models/controle-nilton.stl",
-    "published": true
+    "id": {{ file.basename | jsonify }},
+    "name": {{ name | jsonify }},
+    "type": {{ type | jsonify }},
+    "format": {{ extension | remove_first: "." | upcase | jsonify }},
+    "color": {{ color | jsonify }},
+    "path": {{ model_path | jsonify }},
+    "featured": {{ defaults.featured | default: false | jsonify }},
+    "file": {{ encoded_path | prepend: "./" | jsonify }},
+    "preview": {{ defaults.preview | jsonify }},
+    "published": {{ published | jsonify }}
   }
+  {%- assign separated = true -%}
+{%- endfor -%}
 ]

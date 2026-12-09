@@ -1,0 +1,9 @@
+{
+  "controle-nilton": {
+    "name": "Controle Nilton",
+    "type": "Objeto 3D",
+    "color": "#666666",
+    "featured": true,
+    "preview": "./assets/controle-nilton.webp"
+  }
+}
