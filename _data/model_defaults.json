@@ -4,11 +4,27 @@
     "type": "Objeto 3D",
     "color": "#666666",
     "featured": true,
-    "preview": "./assets/controle-nilton.webp"
+    "preview": "./assets/controle-nilton.webp",
+    "web_model": "./assets/controle-nilton.glb"
   },
   "inferno+ok": {
     "name": "Modelo Suporte Maker",
     "preview": "./assets/inferno-ok.webp",
-    "web_model": "./assets/inferno-ok.glb"
+    "web_model": "./assets/inferno-ok-web.glb"
+  },
+  "Grinch 14cm": {
+    "name": "Grinch 14 cm",
+    "preview": "./assets/grinch-14cm.webp",
+    "web_model": "./assets/grinch-14cm.glb"
+  },
+  "Grinch_Sem_Gorro": {
+    "name": "Grinch sem gorro",
+    "preview": "./assets/grinch-sem-gorro.webp",
+    "web_model": "./assets/grinch-sem-gorro.glb"
+  },
+  "Grinch_Tricotado_150mm": {
+    "name": "Grinch tricotado 150 mm",
+    "preview": "./assets/grinch-tricotado-150mm.webp",
+    "web_model": "./assets/grinch-tricotado-150mm.glb"
   }
 }

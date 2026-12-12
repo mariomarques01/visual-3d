@@ -1,10 +1,8 @@
 import * as THREE from 'three';
 import { STLLoader } from './vendor/loaders/STLLoader.js';
 
-const geometryRequests = new Map();
-
-async function loadGeometry(file) {
-  const geometry = await new STLLoader().loadAsync(file);
+function loadGeometry(data) {
+  const geometry = new STLLoader().parse(data);
   geometry.rotateX(-Math.PI / 2);
   geometry.center();
   const size = geometry.boundingBox.getSize(new THREE.Vector3());
@@ -18,25 +16,20 @@ async function loadGeometry(file) {
   return geometry;
 }
 
-export async function makeModel(model) {
+export async function makeModel(model, signal) {
+  const url = new URL(model.webModel || model.file, import.meta.url);
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error('Arquivo do modelo indisponível.');
+  const data = await response.arrayBuffer();
+  if (signal?.aborted) throw signal.reason;
+
   if (model.webModel) {
     const { GLTFLoader } = await import('./vendor/loaders/GLTFLoader.js');
-    return (await new GLTFLoader().loadAsync(model.webModel)).scene;
+    if (signal?.aborted) throw signal.reason;
+    return (await new GLTFLoader().parseAsync(data, new URL('.', url).href)).scene;
   }
-  if (model.format === '3MF') return load3MF(model);
-  let geometry;
-  if (model.file.startsWith('blob:')) {
-    geometry = await loadGeometry(model.file);
-  } else {
-    if (!geometryRequests.has(model.file)) {
-      const request = loadGeometry(model.file).catch(error => {
-        geometryRequests.delete(model.file);
-        throw error;
-      });
-      geometryRequests.set(model.file, request);
-    }
-    geometry = (await geometryRequests.get(model.file)).clone();
-  }
+  if (model.format === '3MF') return load3MF(data, signal);
+  const geometry = loadGeometry(data);
   const vertexColors = geometry.hasAttribute('color');
   const material = new THREE.MeshStandardMaterial({
     color: vertexColors ? 0xffffff : (model.color ?? '#b0b0b0'),
@@ -46,9 +39,10 @@ export async function makeModel(model) {
   return new THREE.Mesh(geometry, material);
 }
 
-async function load3MF(model) {
+async function load3MF(data, signal) {
   const { ThreeMFLoader } = await import('./vendor/loaders/3MFLoader.js');
-  const object = await new ThreeMFLoader().loadAsync(model.file);
+  if (signal?.aborted) throw signal.reason;
+  const object = new ThreeMFLoader().parse(data);
   const group = new THREE.Group();
   object.rotation.x = -Math.PI / 2;
   group.add(object);

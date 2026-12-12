@@ -1,5 +1,3 @@
-import { createViewer } from './viewer.js';
-
 const iconPaths = {
   github: '<path d="M9 19c-4.3 1.3-4.3-2.2-6-2.7m12 5.7v-3.4c0-1 .1-1.4-.5-2 2.8-.3 5.7-1.4 5.7-6.3A5 5 0 0 0 19 6.8c.1-.3.6-1.6-.2-3.3 0 0-1.1-.4-3.5 1.3a12 12 0 0 0-6.5 0C6.4 3.1 5.3 3.5 5.3 3.5c-.8 1.7-.3 3-.2 3.3a5 5 0 0 0-1.3 3.5c0 4.9 2.9 6 5.7 6.3-.5.5-.6 1-.6 2V22"/>',
   diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
@@ -39,46 +37,61 @@ const dialogStage = document.querySelector('#dialog-stage');
 const dialogControls = document.querySelector('#dialog-controls');
 const close = document.querySelector('#close-viewer');
 let viewer;
-let loadId = 0;
+let load;
+
+function showFallback(model) {
+  const fallback = document.createElement('img');
+  fallback.src = model.preview || './assets/forma.svg';
+  fallback.className = model.preview ? 'dialog-fallback' : 'dialog-fallback model-placeholder';
+  fallback.alt = model.preview ? 'Renderização de ' + model.name : '';
+  const message = document.createElement('p');
+  message.className = 'dialog-error';
+  message.setAttribute('role', 'status');
+  message.textContent = 'Não foi possível abrir a visualização interativa.';
+  dialogControls.replaceChildren();
+  dialogStage.replaceChildren(fallback, message);
+}
 
 async function openModel(model) {
-  const id = ++loadId;
+  if (dialog.open) return;
+  load?.abort();
+  const request = new AbortController();
+  load = request;
+  const { signal } = request;
   document.querySelector('#viewer-title').textContent = model.name;
   document.querySelector('#viewer-type').textContent = model.type + ' / ' + model.format;
   dialogStage.innerHTML = '<div class="stage-status" role="status">Carregando modelo…</div>';
   dialog.showModal();
 
-  // Each load owns its stage, even if the dialog closes while the model loads.
   const stage = dialogStage.cloneNode(false);
   stage.removeAttribute('id');
   try {
-    const next = await createViewer(stage, model);
-    if (!dialog.open || id !== loadId) {
+    const { createViewer } = await import('./viewer.js');
+    if (signal.aborted) return;
+    const next = await createViewer(stage, model, { signal });
+    if (!dialog.open || signal.aborted) {
       next.dispose();
       return;
     }
     viewer = next;
     dialogStage.replaceChildren(stage);
     viewerControls(dialogControls, viewer);
+    next.canvas.addEventListener('webglcontextlost', () => {
+      if (signal.aborted || viewer !== next) return;
+      viewer = undefined;
+      next.dispose();
+      showFallback(model);
+    }, { once: true, signal });
   } catch {
-    if (!dialog.open || id !== loadId) return;
-    const fallback = document.createElement('img');
-    fallback.src = model.preview || './assets/forma.svg';
-    if (!model.preview) fallback.classList.add('model-placeholder');
-    fallback.alt = 'Renderização de ' + model.name;
-    fallback.className = 'dialog-fallback';
-    const message = document.createElement('p');
-    message.className = 'dialog-error';
-    message.setAttribute('role', 'status');
-    message.textContent = 'Não foi possível abrir a visualização interativa.';
-    dialogStage.replaceChildren(fallback, message);
+    if (dialog.open && !signal.aborted) showFallback(model);
   }
 }
 
 close.innerHTML = icon('close');
 close.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => {
-  loadId++;
+  load?.abort();
+  load = undefined;
   viewer?.dispose();
   viewer = undefined;
   dialogStage.replaceChildren();
@@ -97,35 +110,6 @@ async function loadCatalog() {
     .sort((left, right) => Number(right.featured) - Number(left.featured));
 }
 
-let previewQueue = Promise.resolve();
-const pendingPreviews = new WeakMap();
-const previewObserver = new IntersectionObserver(entries => {
-  for (const entry of entries) {
-    if (!entry.isIntersecting) continue;
-    const image = entry.target;
-    const model = pendingPreviews.get(image);
-    previewObserver.unobserve(image);
-    pendingPreviews.delete(image);
-    previewQueue = previewQueue.then(() => renderPreview(image, model)).catch(() => {});
-  }
-});
-
-async function renderPreview(image, model) {
-  const stage = document.createElement('div');
-  stage.className = 'thumbnail-render';
-  stage.setAttribute('aria-hidden', 'true');
-  document.body.append(stage);
-  let viewer;
-  try {
-    viewer = await createViewer(stage, model, { interactive: false });
-    image.src = viewer.canvas.toDataURL('image/webp', .85);
-    image.classList.remove('model-placeholder');
-  } finally {
-    viewer?.dispose();
-    stage.remove();
-  }
-}
-
 function showCollection(models) {
   if (models.length < 2) return;
   document.querySelector('#colecao').hidden = false;
@@ -142,11 +126,9 @@ function showCollection(models) {
       <span class="card-meta"><span><span class="card-name"></span><span class="card-type"></span></span><span class="card-arrow">${icon('diagonal', 16)}</span></span>`;
     const image = card.querySelector('img');
     image.src = model.preview || './assets/forma.svg';
-    if (!model.preview) {
-      image.classList.add('model-placeholder');
-      pendingPreviews.set(image, model);
-      previewObserver.observe(image);
-    }
+    image.loading = 'lazy';
+    image.decoding = 'async';
+    image.classList.toggle('model-placeholder', !model.preview);
     card.querySelector('.card-format').textContent = model.format;
     card.querySelector('.card-name').textContent = model.name;
     card.querySelector('.card-type').textContent = model.type;
@@ -179,9 +161,8 @@ loadCatalog().then(models => {
   viewFeature.addEventListener('click', () => openModel(featured));
   const controls = document.querySelector('#hero-controls');
   controls.append(button('expand', 'Abrir visualizador', () => openModel(featured)));
-  return createViewer(stage, featured).then(hero => viewerControls(controls, hero));
 }).catch(() => {
-  document.querySelector('#hero-hint').textContent = 'Prévia do modelo';
+  document.querySelector('.hero p').textContent = 'Não foi possível carregar o catálogo. Atualize a página para tentar novamente.';
 });
 
 window.addEventListener('pageshow', event => {

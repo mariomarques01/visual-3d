@@ -2,8 +2,8 @@ import * as THREE from 'three';
 import { OrbitControls } from './vendor/OrbitControls.js';
 import { makeModel } from './models.js';
 
-export async function createViewer(stage, model, { interactive = true } = {}) {
-  const object = await makeModel(model);
+export async function createViewer(stage, model, { interactive = true, signal } = {}) {
+  const object = await makeModel(model, signal);
   function disposeObject() {
     const geometries = new Set();
     const materials = new Set();
@@ -21,9 +21,11 @@ export async function createViewer(stage, model, { interactive = true } = {}) {
     textures.forEach(texture => texture.dispose());
   }
 
+  const mobile = matchMedia("(pointer: coarse)").matches;
   let renderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: !interactive });
+    if (signal?.aborted) throw signal.reason;
+    renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, preserveDrawingBuffer: !interactive });
   } catch (error) {
     disposeObject();
     throw error;
@@ -39,7 +41,7 @@ export async function createViewer(stage, model, { interactive = true } = {}) {
   rim.position.set(4, 3, -4);
   scene.add(rim);
 
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.25 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.02;
 

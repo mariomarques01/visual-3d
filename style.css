@@ -44,7 +44,7 @@ h1 em { font-style: normal; color: var(--accent); }
 .floor-grid { position: absolute; inset: 24% -35% -62%; background: linear-gradient(#8568b33b 1px, transparent 1px), linear-gradient(90deg, #8568b33b 1px, transparent 1px); background-size: 46px 38px; transform: perspective(270px) rotateX(56deg); transform-origin: center 33%; mask-image: radial-gradient(ellipse at 50% 33%, #000, transparent 68%); pointer-events: none; }
 .hero-stage, .dialog-stage { position: absolute; inset: 0; }
 .hero-stage img { width: 100%; height: 100%; object-fit: contain; }
-.hero-stage canvas, .dialog-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+.dialog-stage canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: none; }
 canvas:active { cursor: grabbing; }
 .studio-caption, .hero-model, .hero-hint { position: absolute; pointer-events: none; z-index: 1; }
 .studio-caption { display: flex; align-items: center; gap: 7px; top: 18px; left: 19px; padding: 7px 9px; background: #171121aa; border: 1px solid #514169; border-radius: 5px; color: #d1bafa; font: 600 10px var(--title); letter-spacing: .09em; }
@@ -92,4 +92,3 @@ body:has(dialog[open]) { overflow: hidden; }
 .hero-model { text-transform: uppercase; }
 .card-art { background: radial-gradient(ellipse at center, #38383f, #1a1a20); }
 .model-placeholder { padding: 31%; opacity: .65; }
-.thumbnail-render { position: fixed; top: 0; left: -2000px; width: 400px; height: 300px; }
