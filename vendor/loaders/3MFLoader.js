@@ -20,6 +20,7 @@ import {
 	SRGBColorSpace
 } from 'three';
 import { unzipSync } from '../libs/fflate.module.js';
+import { readBambuColors, paintedSlot } from './bambu-colors.js';
 
 const COLOR_SPACE_3MF = SRGBColorSpace;
 
@@ -156,6 +157,8 @@ class ThreeMFLoader extends Loader {
 
 			}
 
+			const bambuColors = zip ? readBambuColors( zip ) : null;
+
 			let rootModelFile = null;
 
 			for ( file in zip ) {
@@ -235,6 +238,7 @@ class ThreeMFLoader extends Loader {
 				}
 
 				const modelData = parseModelNode( modelNode );
+				modelData.bambuColors = bambuColors;
 				modelData[ 'xml' ] = modelNode;
 
 				if ( 0 < Object.keys( extensions ).length ) {
@@ -558,8 +562,11 @@ class ThreeMFLoader extends Loader {
 				const p2 = triangleNode.getAttribute( 'p2' );
 				const p3 = triangleNode.getAttribute( 'p3' );
 				const pid = triangleNode.getAttribute( 'pid' );
+				const paint = triangleNode.getAttribute( 'paint_color' );
 
 				const triangleProperty = {};
+
+				if ( paint ) triangleProperty.paint = paint;
 
 				triangleProperty[ 'v1' ] = parseInt( v1, 10 );
 				triangleProperty[ 'v2' ] = parseInt( v2, 10 );
@@ -1193,21 +1200,54 @@ class ThreeMFLoader extends Loader {
 
 		}
 
-		function buildDefaultMesh( meshData ) {
+		function buildDefaultMesh( meshData, triangles, objectData, colors ) {
 
 			const geometry = new BufferGeometry();
-			geometry.setIndex( new BufferAttribute( meshData[ 'triangles' ], 1 ) );
-			geometry.setAttribute( 'position', new BufferAttribute( meshData[ 'vertices' ], 3 ) );
+			geometry.setAttribute( 'position', new BufferAttribute( meshData.vertices, 3 ) );
+			const defaultSlot = colors?.parts.get( objectData.id );
+			if ( triangles.length * 3 === meshData.triangles.length && ( ! colors || ! triangles.some( triangle => triangle.paint ) ) ) {
 
-			const material = new MeshPhongMaterial( {
-				name: Loader.DEFAULT_MATERIAL_NAME,
-				color: 0xffffff,
-				flatShading: true
-			} );
+				const color = colors?.palette[ defaultSlot - 1 ] || '#ffffff';
+				geometry.setIndex( new BufferAttribute( meshData.triangles, 1 ) );
+				return new Mesh( geometry, new MeshPhongMaterial( {
+					name: Loader.DEFAULT_MATERIAL_NAME,
+					color: new Color().setStyle( color, COLOR_SPACE_3MF ),
+					flatShading: true
+				} ) );
 
-			const mesh = new Mesh( geometry, material );
+			}
 
-			return mesh;
+			const buckets = new Map();
+
+			for ( const triangle of triangles ) {
+
+				const paint = colors ? paintedSlot( triangle.paint, colors.paintedSlots ) : 0;
+				const color = colors?.palette[ paint - 1 ] || colors?.palette[ defaultSlot - 1 ] || '#ffffff';
+
+				if ( ! buckets.has( color ) ) buckets.set( color, [] );
+				buckets.get( color ).push( triangle.v1, triangle.v2, triangle.v3 );
+
+			}
+
+			const elements = new Uint32Array( triangles.length * 3 );
+			const materials = [];
+			let start = 0;
+
+			for ( const [ color, indices ] of buckets ) {
+
+				elements.set( indices, start );
+				geometry.addGroup( start, indices.length, materials.length );
+				materials.push( new MeshPhongMaterial( {
+					name: Loader.DEFAULT_MATERIAL_NAME,
+					color: new Color().setStyle( color, COLOR_SPACE_3MF ),
+					flatShading: true
+				} ) );
+				start += indices.length;
+
+			}
+
+			geometry.setIndex( new BufferAttribute( elements, 1 ) );
+			return new Mesh( geometry, materials.length === 1 ? materials[ 0 ] : materials );
 
 		}
 
@@ -1247,7 +1287,7 @@ class ThreeMFLoader extends Loader {
 						break;
 
 					case 'default':
-						meshes.push( buildDefaultMesh( meshData ) );
+						meshes.push( buildDefaultMesh( meshData, triangleProperties, objectData, modelData.bambuColors ) );
 						break;
 
 					default:

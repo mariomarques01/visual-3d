@@ -13,4 +13,4 @@ O GitHub Pages usa Jekyll para gerar o catálogo da vitrine a partir dos STL e 3
 
 A página inicial usa miniaturas estáticas e só carrega o 3D quando um modelo é aberto. As versões GLB simplificadas e miniaturas ficam em `assets/`, configuradas por modelo em `_data/model_defaults.json`. Os arquivos originais continuam em `models/`. Novos arquivos sem miniatura ficam com o ícone da vitrine até receberem uma imagem.
 
-STL binários compatíveis com a extensão Materialise Magics usam as cores embutidas. A renderização 3D usa WebGL 2. A licença do Three.js está em `vendor/THREE-LICENSE`.
+O visualizador preserva materiais 3MF, cores de filamento de projetos Bambu Studio e cores de STL binários no formato Materialise Magics. Quando um triângulo contém subdivisões de pintura do Bambu Studio, a visualização usa a cor predominante desse triângulo. A renderização 3D usa WebGL 2. A licença do Three.js está em `vendor/THREE-LICENSE`.

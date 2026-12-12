@@ -9,8 +9,8 @@
   },
   "inferno+ok": {
     "name": "Modelo Suporte Maker",
-    "preview": "./assets/inferno-ok.webp",
-    "web_model": "./assets/inferno-ok-web.glb"
+    "preview": "./assets/inferno-ok-cor.webp",
+    "web_model": "./assets/inferno-ok-cor.glb"
   },
   "Grinch 14cm": {
     "name": "Grinch 14 cm",
