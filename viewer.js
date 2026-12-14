@@ -21,17 +21,31 @@ export async function createViewer(stage, model, { interactive = true, signal } 
     textures.forEach(texture => texture.dispose());
   }
 
+  const portrait = model.id === 'harry-potter-14cm-v3';
   const mobile = matchMedia("(pointer: coarse)").matches;
   let renderer;
   try {
     if (signal?.aborted) throw signal.reason;
-    renderer = new THREE.WebGLRenderer({ antialias: !mobile, alpha: true, preserveDrawingBuffer: !interactive });
+    renderer = new THREE.WebGLRenderer({ antialias: portrait || !mobile, alpha: true, preserveDrawingBuffer: !interactive });
   } catch (error) {
     disposeObject();
     throw error;
   }
   const scene = new THREE.Scene();
   scene.add(object);
+  if (portrait) {
+    object.traverse(mesh => {
+      if (!mesh.isMesh) return;
+      for (const material of [].concat(mesh.material)) {
+        material.metalness = 0;
+        material.roughness = .78;
+      }
+    });
+    scene.add(new THREE.AmbientLight(0xffffff, .85));
+    const fill = new THREE.DirectionalLight(0xfff4eb, .85);
+    fill.position.set(3, 1, 5);
+    scene.add(fill);
+  }
   scene.add(new THREE.HemisphereLight(0xffffff, 0x555555, 1.35));
 
   const key = new THREE.DirectionalLight(0xffffff, 3.2);
@@ -48,6 +62,7 @@ export async function createViewer(stage, model, { interactive = true, signal } 
   const camera = new THREE.PerspectiveCamera(31, 1, .1, 100);
   camera.position.set(...(model.id === 'controle-nilton' ? [0, 1.65, 7] : [3, 4, 6]));
   camera.position.setLength(model.id === 'controle-nilton' ? 4.3 : 5.1);
+  if (portrait) camera.position.set(0, .85, 14);
   camera.lookAt(0, 0, 0);
   const startPosition = camera.position.clone();
 
@@ -59,7 +74,7 @@ export async function createViewer(stage, model, { interactive = true, signal } 
   if (orbit) {
     orbit.enablePan = false;
     orbit.minDistance = 2;
-    orbit.maxDistance = 10;
+    orbit.maxDistance = portrait ? 25 : 10;
     orbit.autoRotateSpeed = .85;
   }
 
@@ -72,6 +87,7 @@ export async function createViewer(stage, model, { interactive = true, signal } 
     if (!width || !height) return;
     camera.aspect = width / height;
     camera.fov = camera.aspect < 1.4 ? 31 * (1.4 / Math.max(.7, camera.aspect)) : 31;
+    if (portrait) camera.fov = THREE.MathUtils.radToDeg(2 * Math.atan(1.52 / (14 * Math.min(1, camera.aspect / .56))));
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     draw();
@@ -110,3 +126,4 @@ export async function createViewer(stage, model, { interactive = true, signal } 
     },
   };
 }
+
