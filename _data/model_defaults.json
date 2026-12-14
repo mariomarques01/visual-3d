@@ -26,5 +26,11 @@
     "name": "Grinch tricotado 150 mm",
     "preview": "./assets/grinch-tricotado-150mm.webp",
     "web_model": "./assets/grinch-tricotado-150mm.glb"
+  },
+  "harry-potter-14cm-v3": {
+    "name": "Harry Potter 14 cm (V3)",
+    "type": "Miniatura",
+    "preview": "./assets/harry-potter-14cm-v3.webp",
+    "web_model": "./assets/harry-potter-14cm-v3.glb"
   }
 }
