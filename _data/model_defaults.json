@@ -32,5 +32,12 @@
     "type": "Miniatura",
     "preview": "./assets/harry-potter-14cm-v3.webp?v=32",
     "web_model": "./assets/harry-potter-14cm-v3.glb?v=32"
+  },
+  "placa-ysadora": {
+    "name": "Placa Ysadora Beauty",
+    "type": "Placa personalizada",
+    "color": "#CFBF9F",
+    "preview": "./assets/placa-ysadora.webp",
+    "web_model": "./assets/placa-ysadora.glb"
   }
 }
